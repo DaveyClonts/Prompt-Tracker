@@ -1,19 +1,12 @@
 package main
 
 import (
-	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
 )
 
 const DIR_PATH = `C:/projects/Prompt-Tracker`
-
-type HookEvent struct {
-	HookEventName string `json:"hook_event_name"`
-	Prompt        string `json:"prompt"`
-	Answer        string `json:"last_assistant_message"`
-}
 
 //when code is called:
 //creates dir for data if none exists
@@ -26,8 +19,8 @@ type HookEvent struct {
 //modification file has prompt + answer + diff(wait on diff)
 //modification file has link to file modified then diff, repeated for its blast radius (Maybe wait on diff)
 
-// what gets called when there is a hook
-func track() {
+// takes event and records them
+func hookEventHandler(event HookEvent) {
 
 	//check if directory exists
 	_, err := os.Stat(filepath.Join(DIR_PATH, "tracker"))
@@ -43,17 +36,17 @@ func track() {
 		os.Exit(1)
 	}
 
-	var event HookEvent
-	error := json.NewDecoder(os.Stdin).Decode(&event)
-	if error != nil {
-		fmt.Fprintln(os.Stderr, error)
-		os.Exit(1)
-	}
-
 	//checks and updates ledger files
 	updateLedgerFiles()
 
-	//make func for taking snapshot in order.... how?
+	if event.HookEventName == "UserPromptSubmit" {
+
+	} else if event.HookEventName == "Stop" {
+
+	} else {
+		fmt.Println(os.Stderr, "Something is very wrong")
+		os.Exit(1)
+	}
 
 	//Formula for getting contents of a mod file:
 	//create a snapshot (tree ID) of project before AI changes
