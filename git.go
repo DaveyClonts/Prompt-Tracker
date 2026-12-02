@@ -60,3 +60,7 @@ func takeSnapshot(repoPath string) (string, error) {
 
 	return treeID, nil
 }
+
+func getDiff(repoPath string, beforeTree string, afterTree string) (string, error) {
+	return runGit(repoPath, nil, "diff", "--no-color", "--no-ext-diff", beforeTree, afterTree)
+}

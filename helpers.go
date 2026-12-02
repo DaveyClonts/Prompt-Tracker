@@ -15,7 +15,7 @@ const LANG = ".go" //the file type being used by your project, used to enforce l
 // Checks if ledger files are up to date, and if not updates them
 // TODO: make it rename when file name changes
 func updateLedgerFiles() error {
-	vaultDir := filepath.Join(DIR_PATH, "Test")
+	vaultDir := filepath.Join(DIR_PATH, VAULT_NAME)
 
 	vaultFileList, error := os.ReadDir(vaultDir)
 	if error != nil {
@@ -62,10 +62,9 @@ func createModificationRecord(event HookEvent) error {
 	//create a modification file
 	//timestamp and prompt in that modfication file
 
-	//TODO: check if this mod already exists
 	modName := "Mod: " + time.Now().Format("2004-04-30 15:04:05")
 	modFile, err := os.OpenFile(
-		filepath.Join(DIR_PATH, "Test", modName),
+		filepath.Join(DIR_PATH, "tracker", VAULT_NAME, modName),
 		os.O_CREATE|os.O_APPEND|os.O_WRONLY,
 		0640,
 	)
@@ -76,7 +75,7 @@ func createModificationRecord(event HookEvent) error {
 
 	_, err = fmt.Fprintf(
 		modFile,
-		`------------------\n%s\n%s\n\`,
+		`%s\nPrompt: %s\n------------------\n`,
 		time.Now(),
 		event.Prompt,
 	)
@@ -100,7 +99,13 @@ func generateID() (string, error) {
     return hex.EncodeToString(b), nil
 }
 
-func isReadyForDiff() bool {
-	//TODO: need access to sessionID
-	_, preErr := os.Stat(filepath.Join(DIR_PATH, "tracker", "pre-snapshot"+))
+func isReadyForDiff(event HookEvent) bool {
+	_, preErr  := os.Stat(filepath.Join(DIR_PATH, "tracker", "pre-snapshot"+event.sessionID))
+	_, postErr := os.Stat(filepath.Join(DIR_PATH, "tracker", "post-snapshot"+event.sessionID))
+
+	if preErr == nil && postErr == nil {
+		return true
+	} else {
+		return false
+	}
 }

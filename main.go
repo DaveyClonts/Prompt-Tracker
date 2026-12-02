@@ -6,11 +6,12 @@ import (
 	"os"
 )
 
+//TODO: fix all the crap that codex session id has caused
 type HookEvent struct {
 	HookEventName string `json:"hook_event_name"`
 	Prompt        string `json:"prompt"`
 	Answer        string `json:"last_assistant_message"`
-	sessionID	  string
+	sessionID	  string `json:"session_id"`
 }
 
 func main() {
@@ -30,7 +31,9 @@ func main() {
 			os.Exit(1)
 		}
 
-		event.sessionID = id
+		event.sessionID = id //need to store presistantly...
+		//TODO: store this in a file called activeSession.txt
+		//TODO: rename to turnID?
 	}
 
 	if err := hookEventHandler(event); err != nil {

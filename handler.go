@@ -7,6 +7,7 @@ import (
 )
 
 const DIR_PATH = `C:/projects/Prompt-Tracker`
+const VAULT_NAME = `Test`
 
 //when code is called:
 //creates dir for data if none exists
@@ -34,7 +35,6 @@ func hookEventHandler(event HookEvent) error {
 	}
 
 	//checks and updates ledger files
-	//(optimize later to only run when needed)
 	if err := updateLedgerFiles(); err != nil {
 		return err
 	}
@@ -64,6 +64,10 @@ func hookEventHandler(event HookEvent) error {
 		return fmt.Errorf("unsupported hook event: %q\nfor session: %q", event.HookEventName, event.sessionID)
 	}
 
+	if isReadyForDiff(event) {
+
+	}
+
 	//TODO: make this only run when you have both snapshots
 	if err := createModificationRecord(event); err != nil {
 		return err
@@ -77,31 +81,6 @@ func hookEventHandler(event HookEvent) error {
 	//store diff in modification file
 	//link in ledger to modificaiton file
 	//assess the situation
-
-	
-
-	//TEMP FOR HOOK TEST
-	// file, error := os.OpenFile(
-	// 	"C:/projects/Prompt-Tracker/TestFile.md",
-	// 	os.O_CREATE|os.O_APPEND|os.O_WRONLY,
-	// 	0640,
-	// )
-	// if error != nil {
-	// 	fmt.Fprintln(os.Stderr, error)
-	// 	os.Exit(1)
-	// }
-	// defer file.Close()
-
-	// _, error = fmt.Fprintf(file,
-	// 	"\n%s\n%s\n\n",
-	// 	time.Now(),
-	// 	event.Prompt,
-	// )
-	// if error != nil {
-	// 	fmt.Fprintln(os.Stderr, error)
-	// 	os.Exit(1)
-	// }
-	//TEMP END
 
 	_, err = fmt.Println("{}") //tells the hook its done?
 	return err
