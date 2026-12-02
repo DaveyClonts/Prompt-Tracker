@@ -185,3 +185,8 @@ Well now im wondering if theres a problem with my code. createModficationRecord 
 So this means i also need to make this code persistent so that I can store snapshot for before and after?
 
 
+
+2026-12-01 18:21:31.2070271 -0600 CST m=+0.001502201
+Correct error handling so that hookEventHandler returns errors instead of exiting and fmt.Println. I will then handle the error in main
+
+

@@ -1,6 +1,8 @@
 package main
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -12,19 +14,17 @@ const LANG = ".go" //the file type being used by your project, used to enforce l
 // Im going to make this specific for my use. I can rewrite these to make them more flexible if wanted
 // Checks if ledger files are up to date, and if not updates them
 // TODO: make it rename when file name changes
-func updateLedgerFiles() {
+func updateLedgerFiles() error {
 	vaultDir := filepath.Join(DIR_PATH, "Test")
 
 	vaultFileList, error := os.ReadDir(vaultDir)
 	if error != nil {
-		fmt.Fprintln(os.Stderr, error)
-		os.Exit(1)
+		return error
 	}
 
 	targetFileList, error := os.ReadDir(DIR_PATH)
 	if error != nil {
-		fmt.Fprintln(os.Stderr, error)
-		os.Exit(1)
+		return error
 	}
 
 	fileExists := make([]bool, len(targetFileList))
@@ -45,15 +45,17 @@ func updateLedgerFiles() {
 				continue
 			}
 			if err != nil {
-				fmt.Fprintln(os.Stderr, err)
-				os.Exit(1)
+				return err
 			}
-			defer file.Close()
+			if err := file.Close(); err != nil {
+				return err
+			}
 		}
 	}
+	return nil
 }
 
-func createModificationRecord(event HookEvent) {
+func createModificationRecord(event HookEvent) error {
 	//ledger file gets a link to a modificaiton
 	//a modification gets the info
 
@@ -68,8 +70,7 @@ func createModificationRecord(event HookEvent) {
 		0640,
 	)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		return err
 	}
 	defer modFile.Close()
 
@@ -81,28 +82,25 @@ func createModificationRecord(event HookEvent) {
 	)
 
 	//TODO: DIFF LOGIC
+	if err != nil {
+		return err
+	}
 
 	//TODO: figure out specifics on which indvidual files were modified so that diff can be stored
-
-	//TODO: need to redo some code so that this info gets stored
-	//prob move out....
-	if event.HookEventName == "UserPromptSubmit" {
-		beforeSnapshot, err := takeSnapshot(DIR_PATH)
-		if err != nil {
-			fmt.Println(os.Stderr, err)
-			os.Exit(1)
-		}
-	}
-
-	if event.HookEventName == "Stop" {
-		afterSnapshot, err := takeSnapshot(DIR_PATH)
-		if err != nil {
-			fmt.Println(os.Stderr, err)
-			os.Exit(1)
-		}
-	}
+	return modFile.Close()
 }
 
-func trackChanges() {
+func generateID() (string, error) {
+    b := make([]byte, 32)
 
+    if _, err := rand.Read(b); err != nil {
+        return "", err
+    }
+
+    return hex.EncodeToString(b), nil
+}
+
+func isReadyForDiff() bool {
+	//TODO: need access to sessionID
+	_, preErr := os.Stat(filepath.Join(DIR_PATH, "tracker", "pre-snapshot"+))
 }

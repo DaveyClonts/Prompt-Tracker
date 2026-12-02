@@ -20,32 +20,53 @@ const DIR_PATH = `C:/projects/Prompt-Tracker`
 //modification file has link to file modified then diff, repeated for its blast radius (Maybe wait on diff)
 
 // takes event and records them
-func hookEventHandler(event HookEvent) {
+func hookEventHandler(event HookEvent) error {
 
-	//check if directory exists
+	//check if directory exists, if not create it
 	_, err := os.Stat(filepath.Join(DIR_PATH, "tracker"))
 	if os.IsNotExist(err) {
-		//if not create it
 		err := os.Mkdir("tracker", 0755)
 		if err != nil {
-			fmt.Println(os.Stderr, err)
-			os.Exit(1)
+			return err
 		}
 	} else if err != nil {
-		fmt.Println("Error: ", err)
-		os.Exit(1)
+		return err
 	}
 
 	//checks and updates ledger files
-	updateLedgerFiles()
+	//(optimize later to only run when needed)
+	if err := updateLedgerFiles(); err != nil {
+		return err
+	}
 
-	if event.HookEventName == "UserPromptSubmit" {
+	switch event.HookEventName {
+	case "UserPromptSubmit":
+		beforeSnapshot, err := takeSnapshot(DIR_PATH)
+		if err != nil {
+			return err
+		}
 
-	} else if event.HookEventName == "Stop" {
+		err = os.WriteFile("tracker/pre-snapshot"+event.sessionID, []byte(beforeSnapshot), 0644)
+		if err != nil {
+			return err
+		}
+	case "Stop":
+		afterSnapshot, err := takeSnapshot(DIR_PATH)
+		if err != nil {
+			return err
+		}
 
-	} else {
-		fmt.Println(os.Stderr, "Something is very wrong")
-		os.Exit(1)
+		err = os.WriteFile("tracker/post-snapshot"+event.sessionID, []byte(afterSnapshot), 0644)
+		if err != nil {
+			return err
+		}
+	default:
+		return fmt.Errorf("unsupported hook event: %q\nfor session: %q", event.HookEventName, event.sessionID)
+	}
+
+	//TODO: make this only run when you have both snapshots
+	if err := createModificationRecord(event); err != nil {
+		return err
 	}
 
 	//Formula for getting contents of a mod file:
@@ -57,8 +78,7 @@ func hookEventHandler(event HookEvent) {
 	//link in ledger to modificaiton file
 	//assess the situation
 
-	//TODO: make this only run when you have both snapshots
-	createModificationRecord(event)
+	
 
 	//TEMP FOR HOOK TEST
 	// file, error := os.OpenFile(
@@ -83,5 +103,6 @@ func hookEventHandler(event HookEvent) {
 	// }
 	//TEMP END
 
-	fmt.Println("{}") //tells the hook its done?
+	_, err = fmt.Println("{}") //tells the hook its done?
+	return err
 }

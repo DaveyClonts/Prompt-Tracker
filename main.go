@@ -10,6 +10,7 @@ type HookEvent struct {
 	HookEventName string `json:"hook_event_name"`
 	Prompt        string `json:"prompt"`
 	Answer        string `json:"last_assistant_message"`
+	sessionID	  string
 }
 
 func main() {
@@ -22,5 +23,18 @@ func main() {
 		os.Exit(1)
 	}
 
-	hookEventHandler(event)
+	if event.HookEventName == "UserPromptSubmit" {
+		id, err := generateID()
+		if err != nil {
+			fmt.Fprintln(os.Stderr, error)
+			os.Exit(1)
+		}
+
+		event.sessionID = id
+	}
+
+	if err := hookEventHandler(event); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 }
