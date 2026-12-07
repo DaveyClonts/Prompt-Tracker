@@ -34,6 +34,17 @@ func hookEventHandler(event HookEvent) error {
 		return err
 	}
 
+	//check if turn dir exsits, if not create it
+	_, err = os.Stat(filepath.Join(DIR_PATH, "tracker", event.turnID))
+	if os.IsNotExist(err) {
+		err := os.Mkdir(event.turnID, 0755)
+		if err != nil {
+			return err
+		}
+	} else if err != nil {
+		return err
+	}
+
 	//checks and updates ledger files
 	if err := updateLedgerFiles(); err != nil {
 		return err
@@ -46,7 +57,7 @@ func hookEventHandler(event HookEvent) error {
 			return err
 		}
 
-		err = os.WriteFile("tracker/pre-snapshot"+event.sessionID, []byte(beforeSnapshot), 0644)
+		err = os.WriteFile("tracker/"+event.turnID+"/pre-snapshot", []byte(beforeSnapshot), 0644)
 		if err != nil {
 			return err
 		}
@@ -56,7 +67,7 @@ func hookEventHandler(event HookEvent) error {
 			return err
 		}
 
-		err = os.WriteFile("tracker/post-snapshot"+event.sessionID, []byte(afterSnapshot), 0644)
+		err = os.WriteFile("tracker/"+event.turnID+"/post-snapshot", []byte(afterSnapshot), 0644)
 		if err != nil {
 			return err
 		}
@@ -65,7 +76,7 @@ func hookEventHandler(event HookEvent) error {
 	}
 
 	if isReadyForDiff(event) {
-
+		
 	}
 
 	//TODO: make this only run when you have both snapshots

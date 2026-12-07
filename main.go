@@ -12,6 +12,7 @@ type HookEvent struct {
 	Prompt        string `json:"prompt"`
 	Answer        string `json:"last_assistant_message"`
 	sessionID	  string `json:"session_id"`
+	turnID		  string `json:"turn_id"`
 }
 
 func main() {
@@ -22,18 +23,6 @@ func main() {
 	if error != nil {
 		fmt.Fprintln(os.Stderr, error)
 		os.Exit(1)
-	}
-
-	if event.HookEventName == "UserPromptSubmit" {
-		id, err := generateID()
-		if err != nil {
-			fmt.Fprintln(os.Stderr, error)
-			os.Exit(1)
-		}
-
-		event.sessionID = id //need to store presistantly...
-		//TODO: store this in a file called activeSession.txt
-		//TODO: rename to turnID?
 	}
 
 	if err := hookEventHandler(event); err != nil {

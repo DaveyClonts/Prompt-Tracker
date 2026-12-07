@@ -1,8 +1,6 @@
 package main
 
 import (
-	"crypto/rand"
-	"encoding/hex"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -80,7 +78,8 @@ func createModificationRecord(event HookEvent) error {
 		event.Prompt,
 	)
 
-	//TODO: DIFF LOGIC
+	
+
 	if err != nil {
 		return err
 	}
@@ -89,19 +88,9 @@ func createModificationRecord(event HookEvent) error {
 	return modFile.Close()
 }
 
-func generateID() (string, error) {
-    b := make([]byte, 32)
-
-    if _, err := rand.Read(b); err != nil {
-        return "", err
-    }
-
-    return hex.EncodeToString(b), nil
-}
-
 func isReadyForDiff(event HookEvent) bool {
-	_, preErr  := os.Stat(filepath.Join(DIR_PATH, "tracker", "pre-snapshot"+event.sessionID))
-	_, postErr := os.Stat(filepath.Join(DIR_PATH, "tracker", "post-snapshot"+event.sessionID))
+	_, preErr  := os.Stat(filepath.Join(DIR_PATH, "tracker", event.turnID, "pre-snapshot"))
+	_, postErr := os.Stat(filepath.Join(DIR_PATH, "tracker", event.turnID, "post-snapshot"))
 
 	if preErr == nil && postErr == nil {
 		return true

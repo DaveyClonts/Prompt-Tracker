@@ -190,3 +190,13 @@ So this means i also need to make this code persistent so that I can store snaps
 Correct error handling so that hookEventHandler returns errors instead of exiting and fmt.Println. I will then handle the error in main
 
 
+
+2026-12-02 14:01:27.026946 -0600 CST m=+0.001500101
+Can you check handler.go line 27 to 46. im not sure im doing the error handling right or if im doing the check the easiest
+
+
+
+2026-12-02 14:18:23.0647569 -0600 CST m=+0.001668001
+for updateLedgerFiles, how would i make it check for renames?
+
+
