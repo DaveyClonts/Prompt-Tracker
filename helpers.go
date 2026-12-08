@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 )
 
@@ -11,9 +12,8 @@ const LANG = ".go" //the file type being used by your project, used to enforce l
 
 // Im going to make this specific for my use. I can rewrite these to make them more flexible if wanted
 // Checks if ledger files are up to date, and if not updates them
-// TODO: make it rename when file name changes
 func updateLedgerFiles() error {
-	vaultDir := filepath.Join(DIR_PATH, VAULT_NAME)
+	vaultDir := filepath.Join(DIR_PATH, "tracker", VAULT_NAME)
 
 	vaultFileList, error := os.ReadDir(vaultDir)
 	if error != nil {
@@ -53,7 +53,14 @@ func updateLedgerFiles() error {
 	return nil
 }
 
-func createModificationRecord(event HookEvent) error {
+func checkForLedgerRenames() error {
+	//implement later...
+	//Runs at end of process with previous post-snap and current pre-snap
+	//this way it checks for renames?
+	return nil
+}
+
+func createModificationRecord(event HookEvent, diff string) error {
 	//ledger file gets a link to a modificaiton
 	//a modification gets the info
 
@@ -76,9 +83,8 @@ func createModificationRecord(event HookEvent) error {
 		`%s\nPrompt: %s\n------------------\n`,
 		time.Now(),
 		event.Prompt,
+		diff,
 	)
-
-	
 
 	if err != nil {
 		return err
@@ -89,12 +95,31 @@ func createModificationRecord(event HookEvent) error {
 }
 
 func isReadyForDiff(event HookEvent) bool {
-	_, preErr  := os.Stat(filepath.Join(DIR_PATH, "tracker", event.turnID, "pre-snapshot"))
-	_, postErr := os.Stat(filepath.Join(DIR_PATH, "tracker", event.turnID, "post-snapshot"))
+	_, preErr := os.Stat(filepath.Join(DIR_PATH, "tracker", event.SessionID, event.TurnID, "pre-snapshot"))
+	_, postErr := os.Stat(filepath.Join(DIR_PATH, "tracker", event.SessionID, event.TurnID, "post-snapshot"))
 
 	if preErr == nil && postErr == nil {
 		return true
 	} else {
 		return false
 	}
+}
+
+// Loads the tree ID saved in either "pre-snapshot" or "post-snapshot".
+func getSnapshotIDForSessionAndTurnID(sessionID string, turnID string, snapshotName string) (string, error) {
+	if snapshotName != "pre-snapshot" && snapshotName != "post-snapshot" {
+		return "", fmt.Errorf("unsupported snapshot name: %q", snapshotName)
+	}
+
+	snapshotPath := filepath.Join(DIR_PATH, "tracker", sessionID, turnID, snapshotName)
+	contents, err := os.ReadFile(snapshotPath)
+	if err != nil {
+		return "", fmt.Errorf("read snapshot %q: %w", snapshotPath, err)
+	}
+
+	treeID := strings.TrimSpace(string(contents))
+	if treeID == "" {
+		return "", fmt.Errorf("snapshot %q is empty", snapshotPath)
+	}
+	return treeID, nil
 }

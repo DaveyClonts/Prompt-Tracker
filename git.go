@@ -61,15 +61,50 @@ func takeSnapshot(repoPath string) (string, error) {
 	return treeID, nil
 }
 
-func getDiffForFile(repoPath string, beforeTree string, afterTree string, filePath string) (string, error) {
-	return runGit(
-		repoPath, 
-		nil, 
-		"diff", 
-		"--no-color", 
-		"--no-ext-diff", 
-		beforeTree, 
+func getDiffForModifiedFiles(repoPath string, beforeTree string, afterTree string) (map[string]string, error) {
+	//get list of files that have been modified
+	//-z seperates files with null byte \x00
+	filesString, err := runGit(
+		repoPath,
+		nil,
+		"diff",
+		"--name-only",
+		"--no-renames",
+		"-z",
+		beforeTree,
 		afterTree,
-		filePath,
 	)
+	if err != nil {
+		return nil, err
+	}
+	modifiedFiles := strings.Split(filesString, "\x00")
+
+	//pair files with their diffs
+	filesWithDiffsMap := make(map[string]string)
+	for _, fileName := range modifiedFiles {
+		//skip empty filename
+		if fileName == "" {
+			continue
+		}
+
+		diff, err := runGit(
+			repoPath,
+			nil,
+			"diff",
+			"--no-color",
+			"--no-ext-diff",
+			"--no-renames",
+			beforeTree,
+			afterTree,
+			"--",
+			fileName,
+		)
+		if err != nil {
+			return nil, err
+		}
+
+		filesWithDiffsMap[fileName] = diff
+	}
+
+	return filesWithDiffsMap, nil 
 }

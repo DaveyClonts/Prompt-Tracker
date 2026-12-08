@@ -11,8 +11,8 @@ type HookEvent struct {
 	HookEventName string `json:"hook_event_name"`
 	Prompt        string `json:"prompt"`
 	Answer        string `json:"last_assistant_message"`
-	sessionID	  string `json:"session_id"`
-	turnID		  string `json:"turn_id"`
+	SessionID	  string `json:"session_id"`
+	TurnID		  string `json:"turn_id"`
 }
 
 func main() {

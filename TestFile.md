@@ -200,3 +200,143 @@ Can you check handler.go line 27 to 46. im not sure im doing the error handling 
 for updateLedgerFiles, how would i make it check for renames?
 
 
+
+2026-12-07 17:53:24.0717683 -0600 CST m=+0.001501801
+I am investigating whether my motherboard is slowly degrading my CPU after a previous CPU failure.
+
+My hardware:
+- AMD Ryzen 5 1600
+- Gigabyte AB350-Gaming 3
+- BIOS F54
+- Windows 11 Home
+- 32 GB DDR4 RAM running at 2133 MT/s
+
+This directory contains a custom Go-based CPU health diagnostic suite that uses LibreHardwareMonitor, Prime95, 7-Zip, and Windows hardware event logs.
+
+Two idle tests have passed with consistent temperatures and voltages. However, two Kernel-Power Event ID 41 entries were detected on December 4 and December 6, 2026.
+
+Please:
+1. Inspect the existing application and historical test results.
+2. Retrieve and analyze the detailed Windows event logs associated with the unexpected shutdowns.
+3. Check for bugcheck codes, WHEA errors, minidumps, and related hardware errors.
+4. Investigate whether there is evidence of CPU instability, motherboard failure, or PSU problems.
+5. Recommend the next diagnostic steps.
+
+Do not modify BIOS settings, clear event logs, change system configurations, or initiate stress tests without my explicit approval. Begin with read-only diagnostics. Distinguish confirmed findings from speculation.
+
+
+2026-12-07 18:01:23.695686 -0600 CST m=+0.001005601
+Go ahead and analyze the existing minidump
+
+
+2026-12-07 18:11:34.0828212 -0600 CST m=+0.001628801
+do your remeber the last convo
+
+
+2026-12-07 18:12:41.8929646 -0600 CST m=+0.000999801
+I am investigating whether my motherboard is slowly degrading my CPU after a previous CPU failure.
+
+My hardware:
+- AMD Ryzen 5 1600
+- Gigabyte AB350-Gaming 3
+- BIOS F54
+- Windows 11 Home
+- 32 GB DDR4 RAM running at 2133 MT/s
+
+This directory contains a custom Go-based CPU health diagnostic suite that uses LibreHardwareMonitor, Prime95, 7-Zip, and Windows hardware event logs.
+
+Two idle tests have passed with consistent temperatures and voltages. However, two Kernel-Power Event ID 41 entries were detected on December 4 and December 6, 2026.
+
+Please:
+1. Inspect the existing application and historical test results.
+2. Retrieve and analyze the detailed Windows event logs associated with the unexpected shutdowns.
+3. Check for bugcheck codes, WHEA errors, minidumps, and related hardware errors.
+4. Investigate whether there is evidence of CPU instability, motherboard failure, or PSU problems.
+5. Recommend the next diagnostic steps.
+
+Do not modify BIOS settings, clear event logs, change system configurations, or initiate stress tests without my explicit approval. Begin with read-only diagnostics. Distinguish confirmed findings from speculation.
+
+The last time i did this you said this wasnt in admin so you couldnt anyalze a dump... can you check that it works now
+
+
+2026-12-07 18:37:24.844095 -0600 CST m=+0.001054201
+Whats next for me to do in this project?
+
+
+
+2026-12-08 09:23:53.7000851 -0600 CST m=+0.002095701
+use this software to check for instability
+
+
+2026-12-08 09:32:35.4666503 -0600 CST m=+0.001202901
+should i not run baseline?
+
+
+2026-12-08 09:32:56.3213816 -0600 CST m=+0.000999701
+How do i give you permission to preform these actions?
+
+
+2026-12-08 10:32:17.6043449 -0600 CST m=+0.000999001
+Is there an easy ways to detect renames in the func at 15 in helpers.go
+
+
+
+2026-12-08 10:34:57.3553971 -0600 CST m=+0.001500801
+What if a user renamed a file....
+
+
+
+2026-12-08 10:36:32.671614 -0600 CST m=+0.001507401
+So to check for both ai and manual renames the checking for renaming func should run at the end of process?
+
+
+
+2026-12-08 10:39:30.7677138 -0600 CST m=+0.001532601
+Whats another method, this sounds convuloted 
+
+
+
+2026-12-08 10:44:19.1441017 -0600 CST m=+0.001000201
+Do files not have an id or something of that nature that stays constant through renames?
+
+
+
+2026-12-08 10:45:09.101538 -0600 CST m=+0.001069801
+so the best option right now is the git idea?
+
+
+
+2026-12-08 11:30:39.2196865 -0600 CST m=+0.001500301
+how would i make what im trying to do in getDiffForModifiedFiles on line 84 work?
+
+
+
+2026-12-08 11:40:34.7410719 -0600 CST m=+0.001002401
+Explain --no-remanes to me. and also why if fileName == "" continue
+
+
+
+2026-12-08 11:42:36.6177117 -0600 CST m=+0.001503201
+Why doesnt my newline checker work?
+
+
+
+2026-12-08 11:47:11.6954825 -0600 CST m=+0.001006201
+Look through the func again, why is diff and abs giving me grief 
+
+
+
+2026-12-08 11:53:50.8508699 -0600 CST m=+0.002037301
+Why did you just replace it with the name, dont i need to provide the entire path to the file?
+
+
+
+2026-12-08 12:06:59.9635606 -0600 CST m=+0.002008001
+Is the function im making at the bottom of helpers.go needed? if so make it
+
+
+
+2026-12-08 12:23:49.7072682 -0600 CST m=+0.002000901
+can you check handler and getDiffForModifiedFiles to make sure im using the key value maps correctly?
+
+

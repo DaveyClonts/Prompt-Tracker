@@ -35,9 +35,9 @@ func hookEventHandler(event HookEvent) error {
 	}
 
 	//check if turn dir exsits, if not create it
-	_, err = os.Stat(filepath.Join(DIR_PATH, "tracker", event.turnID))
+	_, err = os.Stat(filepath.Join(DIR_PATH, "tracker", event.SessionID, event.TurnID))
 	if os.IsNotExist(err) {
-		err := os.Mkdir(event.turnID, 0755)
+		err := os.Mkdir(filepath.Join(DIR_PATH, "tracker", event.SessionID, event.TurnID), 0755)
 		if err != nil {
 			return err
 		}
@@ -57,7 +57,7 @@ func hookEventHandler(event HookEvent) error {
 			return err
 		}
 
-		err = os.WriteFile("tracker/"+event.turnID+"/pre-snapshot", []byte(beforeSnapshot), 0644)
+		err = os.WriteFile("tracker/"+event.TurnID+"/pre-snapshot", []byte(beforeSnapshot), 0644)
 		if err != nil {
 			return err
 		}
@@ -67,21 +67,35 @@ func hookEventHandler(event HookEvent) error {
 			return err
 		}
 
-		err = os.WriteFile("tracker/"+event.turnID+"/post-snapshot", []byte(afterSnapshot), 0644)
+		err = os.WriteFile("tracker/"+event.TurnID+"/post-snapshot", []byte(afterSnapshot), 0644)
 		if err != nil {
 			return err
 		}
 	default:
-		return fmt.Errorf("unsupported hook event: %q\nfor session: %q", event.HookEventName, event.sessionID)
+		return fmt.Errorf("unsupported hook event: %q\nfor session: %q", event.HookEventName, event.SessionID)
 	}
 
 	if isReadyForDiff(event) {
-		
-	}
+		preSnapshot, err := getSnapshotIDForSessionAndTurnID(event.SessionID, event.TurnID, "pre-snapshot")
+		if err != nil {
+			return err
+		}
+		postSnapshot, err := getSnapshotIDForSessionAndTurnID(event.SessionID, event.TurnID, "post-snapshot")
+		if err != nil {
+			return err
+		}
 
-	//TODO: make this only run when you have both snapshots
-	if err := createModificationRecord(event); err != nil {
-		return err
+		filesWithDiffsMap, err := getDiffForModifiedFiles(DIR_PATH, preSnapshot, postSnapshot)
+		if err != nil {
+			return err
+		}
+
+		//TODO: implement linking logic
+		for _, diff := range filesWithDiffsMap {
+			if err := createModificationRecord(event, diff); err != nil {
+				return err
+			}
+		}
 	}
 
 	//Formula for getting contents of a mod file:
