@@ -23,25 +23,12 @@ const VAULT_NAME = `Test`
 // takes event and records them
 func hookEventHandler(event HookEvent) error {
 
-	//check if directory exists, if not create it
-	_, err := os.Stat(filepath.Join(DIR_PATH, "tracker"))
-	if os.IsNotExist(err) {
-		err := os.Mkdir("tracker", 0755)
-		if err != nil {
-			return err
-		}
-	} else if err != nil {
+	// Create the tracker, session, and turn directories as needed.
+	turnDir := filepath.Join(DIR_PATH, "tracker", event.SessionID, event.TurnID)
+	if err := os.MkdirAll(turnDir, 0755); err != nil {
 		return err
 	}
-
-	//check if turn dir exsits, if not create it
-	_, err = os.Stat(filepath.Join(DIR_PATH, "tracker", event.SessionID, event.TurnID))
-	if os.IsNotExist(err) {
-		err := os.Mkdir(filepath.Join(DIR_PATH, "tracker", event.SessionID, event.TurnID), 0755)
-		if err != nil {
-			return err
-		}
-	} else if err != nil {
+	if err := os.MkdirAll(filepath.Join(DIR_PATH, "tracker", VAULT_NAME), 0755); err != nil {
 		return err
 	}
 
@@ -57,7 +44,7 @@ func hookEventHandler(event HookEvent) error {
 			return err
 		}
 
-		err = os.WriteFile("tracker/"+event.TurnID+"/pre-snapshot", []byte(beforeSnapshot), 0644)
+		err = os.WriteFile(filepath.Join(turnDir, "pre-snapshot"), []byte(beforeSnapshot), 0644)
 		if err != nil {
 			return err
 		}
@@ -67,7 +54,7 @@ func hookEventHandler(event HookEvent) error {
 			return err
 		}
 
-		err = os.WriteFile("tracker/"+event.TurnID+"/post-snapshot", []byte(afterSnapshot), 0644)
+		err = os.WriteFile(filepath.Join(turnDir, "post-snapshot"), []byte(afterSnapshot), 0644)
 		if err != nil {
 			return err
 		}
@@ -90,9 +77,13 @@ func hookEventHandler(event HookEvent) error {
 			return err
 		}
 
-		//TODO: implement linking logic
-		for _, diff := range filesWithDiffsMap {
-			if err := createModificationRecord(event, diff); err != nil {
+		for fileName, diff := range filesWithDiffsMap {
+			modName, err := createModificationRecord(event, diff)
+			if err != nil {
+				return err
+			}
+
+			if err := linkLedgerToModFile(fileName, modName); err != nil {
 				return err
 			}
 		}
@@ -107,6 +98,6 @@ func hookEventHandler(event HookEvent) error {
 	//link in ledger to modificaiton file
 	//assess the situation
 
-	_, err = fmt.Println("{}") //tells the hook its done?
+	_, err := fmt.Println("{}") //tells the hook its done?
 	return err
 }

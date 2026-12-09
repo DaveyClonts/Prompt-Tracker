@@ -340,3 +340,40 @@ Is the function im making at the bottom of helpers.go needed? if so make it
 can you check handler and getDiffForModifiedFiles to make sure im using the key value maps correctly?
 
 
+
+2026-12-09 13:00:35.4030364 -0600 CST m=+0.001504601
+Please fill out linkLedgerToModFile so that it puts:
+
+Timestamp
+[[link to mod]]
+
+in the relevant ledger file based on the fileName passed in
+
+
+
+2026-12-09 13:02:13.8274634 -0600 CST m=+0.001565801
+Look through this project and tell me if you find any issues... im incrementally working through this so dont worry about the TODOs unless they mean the project wont work
+
+
+
+2026-12-09 13:08:57.4500147 -0600 CST m=+0.001001801
+Going to work through these...
+
+For issue one explain how MkdirAll would fix it, and for now vault Test is assumed to be given in the constant. Once i move this out of here I will provide some simple way to use it for whatever directory id like to use this for
+
+
+
+2026-12-09 13:11:01.8596519 -0600 CST m=+0.001094101
+Make sure that my code is consistent to everything, including the vault to be in a folder called "tracker". move things if needed so long as it doesnt mess with my current obsidian setup
+
+
+
+2026-12-09 13:20:23.2524379 -0600 CST m=+0.001507101
+go ahead and fix 2 and 3
+
+
+
+2026-12-09 13:21:01.5810027 -0600 CST m=+0.000999901
+was 4 also fixed?
+
+

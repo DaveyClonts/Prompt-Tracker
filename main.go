@@ -6,7 +6,6 @@ import (
 	"os"
 )
 
-//TODO: fix all the crap that codex session id has caused
 type HookEvent struct {
 	HookEventName string `json:"hook_event_name"`
 	Prompt        string `json:"prompt"`

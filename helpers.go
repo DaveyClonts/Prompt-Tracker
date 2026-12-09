@@ -60,38 +60,54 @@ func checkForLedgerRenames() error {
 	return nil
 }
 
-func createModificationRecord(event HookEvent, diff string) error {
-	//ledger file gets a link to a modificaiton
-	//a modification gets the info
+// creates a mod file
+func createModificationRecord(event HookEvent, diff string) (string, error) {
 
-	//create a modification file
-	//timestamp and prompt in that modfication file
-
-	modName := "Mod: " + time.Now().Format("2004-04-30 15:04:05")
+	modName := "Mod " + time.Now().Format("2006-01-02 15-04-05.000000000")
 	modFile, err := os.OpenFile(
-		filepath.Join(DIR_PATH, "tracker", VAULT_NAME, modName),
+		filepath.Join(DIR_PATH, "tracker", VAULT_NAME, modName+".md"),
 		os.O_CREATE|os.O_APPEND|os.O_WRONLY,
 		0640,
 	)
 	if err != nil {
-		return err
+		return "", err
 	}
 	defer modFile.Close()
 
 	_, err = fmt.Fprintf(
 		modFile,
-		`%s\nPrompt: %s\n------------------\n`,
+		"%s\nPrompt: %s\n------------------\n%s\n",
 		time.Now(),
 		event.Prompt,
 		diff,
 	)
 
 	if err != nil {
-		return err
+		return "", err
 	}
 
 	//TODO: figure out specifics on which indvidual files were modified so that diff can be stored
-	return modFile.Close()
+	if err := modFile.Close(); err != nil {
+		return "", err
+	}
+	return modName, nil
+}
+
+func linkLedgerToModFile(fileName string, modName string) error {
+	ledgerPath := filepath.Join(DIR_PATH, "tracker", VAULT_NAME, fileName+".md")
+	if err := os.MkdirAll(filepath.Dir(ledgerPath), 0755); err != nil {
+		return err
+	}
+	ledgerFile, err := os.OpenFile(ledgerPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0644)
+	if err != nil {
+		return err
+	}
+	defer ledgerFile.Close()
+
+	if _, err := fmt.Fprintf(ledgerFile, "%s\n[[%s]]\n\n", time.Now().Format(time.RFC3339), modName); err != nil {
+		return err
+	}
+	return ledgerFile.Close()
 }
 
 func isReadyForDiff(event HookEvent) bool {
