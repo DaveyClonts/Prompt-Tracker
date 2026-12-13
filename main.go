@@ -24,6 +24,13 @@ func main() {
 		os.Exit(1)
 	}
 
+	if event.HookEventName == "UserPromptSubmit" {
+		if err := logPrompt(event.Prompt); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+	}
+
 	if err := hookEventHandler(event); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
