@@ -381,3 +381,38 @@ was 4 also fixed?
 2026-12-13 17:45:17.7092276 -0600 CST m=+0.001501601
 Prompt Tracker live hook check c26e815858b84c43997bc242f2bd58e5. Reply with OK. Do not use tools or edit files.
 
+
+2026-12-13 17:48:05.4899024 -0600 CST m=+0.001005401
+test
+
+
+
+2026-12-13 17:48:57.3982501 -0600 CST m=+0.000663601
+Why isnt the hooks firing from my cli instance of codex?
+
+
+
+2026-12-13 22:30:24.7829652 -0600 CST m=+0.001008501
+Do i need to delete the first test vault outside of my tracker folder?
+
+
+
+2026-12-13 22:31:19.5842022 -0600 CST m=+0.001119401
+Go ahead and change some small part of the code so that i can test it
+
+
+
+2026-12-13 22:40:58.5472041 -0600 CST m=+0.000501601
+Wrap the existing git diffs in the mod files with a diff code block
+
+
+
+2026-12-13 22:41:41.523268 -0600 CST m=+0.001104701
+What i meant is to make that the way that mod files are produced
+
+
+
+2026-12-13 22:42:50.6704058 -0600 CST m=+0.001006001
+Why are binarys included right now\... i thought only go files or files aligned with the lang constant get recorded?
+
+

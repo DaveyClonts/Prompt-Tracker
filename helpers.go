@@ -76,7 +76,7 @@ func createModificationRecord(event HookEvent, diff string) (string, error) {
 
 	_, err = fmt.Fprintf(
 		modFile,
-		"%s\nPrompt: %s\n------------------\n%s\n",
+		"%s\nPrompt: %s\n------------------\n```diff\n%s\n```\n",
 		time.Now(),
 		event.Prompt,
 		diff,

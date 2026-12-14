@@ -20,8 +20,12 @@ const VAULT_NAME = `Test`
 //modification file has prompt + answer + diff(wait on diff)
 //modification file has link to file modified then diff, repeated for its blast radius (Maybe wait on diff)
 
-// takes event and records them
+// hookEventHandler records snapshots and links file changes to the tracker vault.
 func hookEventHandler(event HookEvent) error {
+
+	//TODO: make sure that only relevent files are tracked and not .exe
+	//TODO: organize mod files into a folder?
+	//TODO: implement renames
 
 	// Create the tracker, session, and turn directories as needed.
 	turnDir := filepath.Join(DIR_PATH, "tracker", event.SessionID, event.TurnID)
